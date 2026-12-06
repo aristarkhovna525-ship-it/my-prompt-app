@@ -312,34 +312,16 @@
             URL.revokeObjectURL(url);
         }
 
-        async function buyDocPro() {
-            const btn = document.getElementById('docPayBtn');
-            const oldHtml = btn.innerHTML;
-            btn.innerText = 'Загрузка...';
-            btn.disabled = true;
-
-            try {
-                const res = await fetch('https://github.io' + Date.now());
-                const data = await res.json();
-                const payUrl = data['doc_pro'];
-
-                if (payUrl && payUrl.startsWith('http')) {
-                    window.location.href = payUrl;
-                    return;
-                }
-            } catch (e) {}
-
-            btn.innerHTML = oldHtml;
-            btn.disabled = false;
-            alert('Онлайн-оплата полного пакета шаблонов (290 руб.) через ЮKassa сейчас на финальной активации. Для мгновенного открытия PRO-доступа напишите в поддержку: @kristalab_dev');
+                function buyDocPro() {
+            window.location.href = "https://yookassa.ru";
         }
 
         function openDocModal(type) {
-            const body = document.getElementById('legalModalBody');
+            const body = document.getElementById('legalBody');
             if (type === 'oferta') {
-                body.innerHTML = '<h3>Публичная оферта</h3><p>Настоящий документ является официальным предложением (офертой) самозанятого Войцеховской Кристины (ИНН 732510458960) о предоставлении доступа к расширенному пакету шаблонов сервиса «ДокМастер PRO».</p><p>1. Стоимость полного доступа составляет 290 руб. (единовременно) через платёжный сервис ЮKassa.</p><p>2. Доступ ко всем договорам и актам открывается сразу после подтверждения оплаты.</p><p>3. Поддержка и возврат: @kristalab_dev, aristarkhovna777kris@gmail.com.</p>';
+                body.innerHTML = '<h3>Публичная оферта</h3><p>Настоящий документ является официальным предложением (публичной офертой) самозанятого Войцеховской Кристины (ИНН 732510458960) о предоставлении доступа к расширенному пакету электронных шаблонов документов «ДокМастер PRO». Стоимость полного доступа составляет 290 рублей.</p>';
             } else {
-                body.innerHTML = '<h3>Политика конфиденциальности</h3><p>Сервис «ДокМастер PRO» не собирает, не хранит на сервере и не передаёт третьим лицам паспортные данные, ФИО и реквизиты, вводимые пользователем — генерация текста и выгрузка файла происходят исключительно локально в браузере вашего устройства.</p><p>Обработка платёжных данных выполняется на защищённой стороне сервиса ЮKassa по стандарту PCI DSS.</p>';
+                body.innerHTML = '<h3>Политика конфиденциальности</h3><p>Введённые пользователем персональные данные (ФИО, паспортные данные, адреса) обрабатываются локально в браузере пользователя для формирования текста документа и не передаются третьим лицам.</p>';
             }
             document.getElementById('legalModal').style.display = 'flex';
         }
