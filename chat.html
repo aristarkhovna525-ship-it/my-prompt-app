@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>KristaChat — Приватный веб-мессенджер</title>
+    <script src="https://jsdelivr.net"></script>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --surface: #1e293b;
+            --surface-light: #334155;
+            --primary: #3b82f6;
+            --my-msg: #2563eb;
+            --other-msg: #1e293b;
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: #334155;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, sans-serif; }
+        body { background: var(--bg); color: var(--text); height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+        #loginScreen { position: fixed; inset: 0; background: var(--bg); z-index: 100; display: flex; align-items: center; justify-content: center; padding: 20px; }
+        .login-card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 26px 22px; width: 100%; max-width: 380px; }
+        .logo { font-size: 24px; font-weight: 800; margin-bottom: 6px; }
+        .logo span { color: var(--primary); }
+        .subtitle { font-size: 13px; color: var(--text-muted); margin-bottom: 18px; line-height: 1.4; }
+        .field { margin-bottom: 14px; }
+        .field label { display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 6px; font-weight: 600; }
+        .field input { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 15px; outline: none; }
+        .btn-main { width: 100%; padding: 14px; border-radius: 12px; border: none; background: var(--primary); color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 6px; }
+        .dev-badge { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); font-size: 12px; color: var(--text-muted); text-align: center; }
+        .dev-badge a { color: #60a5fa; text-decoration: none; font-weight: 600; }
+        header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; }
+        .room-info { display: flex; align-items: center; gap: 10px; }
+        .room-avatar { width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg, #3b82f6, #8b5cf6); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 16px; }
+        .room-title { font-size: 15px; font-weight: 700; }
+        .room-status { font-size: 11px; color: #34d399; }
+        .header-actions { display: flex; gap: 8px; }
+        .icon-btn { background: var(--surface-light); border: none; color: var(--text); padding: 8px 12px; border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
+        #messagesBox { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+        .msg { max-width: 80%; padding: 10px 14px; border-radius: 16px; font-size: 14.5px; line-height: 1.4; word-wrap: break-word; }
+        .msg.mine { align-self: flex-end; background: var(--my-msg); color: #fff; border-bottom-right-radius: 4px; }
+        .msg.other { align-self: flex-start; background: var(--other-msg); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
+        .msg-sender { font-size: 11px; font-weight: 700; color: #60a5fa; margin-bottom: 3px; }
+        .msg-time { font-size: 10px; opacity: 0.7; text-align: right; margin-top: 4px; }
+        .system-note { align-self: center; background: rgba(51, 65, 85, 0.6); color: var(--text-muted); font-size: 11.5px; padding: 5px 12px; border-radius: 20px; text-align: center; }
+        .input-bar { background: var(--surface); border-top: 1px solid var(--border); padding: 10px 12px; display: flex; gap: 8px; align-items: center; }
+        .input-bar input { flex: 1; padding: 12px 16px; border-radius: 22px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 15px; outline: none; }
+        .send-btn { width: 44px; height: 44px; border-radius: 50%; border: none; background: var(--primary); color: #fff; font-size: 18px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div id="loginScreen">
+        <div class="login-card">
+            <div class="logo">💬 Krista<span>Chat</span></div>
+            <div class="subtitle">Приватный мессенджер в браузере. Введите имя и код комнаты.</div>
+            <div class="field">
+                <label>Ваше имя</label>
+                <input type="text" id="userNameInput" placeholder="Например: Кристина" maxlength="24">
+            </div>
+            <div class="field">
+                <label>Код комнаты (или GENERAL)</label>
+                <input type="text" id="roomCodeInput" value="GENERAL" maxlength="20" style="text-transform: uppercase;">
+            </div>
+            <button class="btn-main" onclick="enterChat()">Войти в чат</button>
+            <div class="dev-badge">Разработка сервисов: <a href="https://t.me" target="_blank">@kristalab_dev</a></div>
+        </div>
+    </div>
+    <header>
+        <div class="room-info">
+            <div class="room-avatar" id="roomAvatar">#</div>
+            <div>
+                <div class="room-title" id="roomTitle">Комната: GENERAL</div>
+                <div class="room-status">● В сети • Realtime</div>
+            </div>
+        </div>
+        <div class="header-actions">
+            <button class="icon-btn" onclick="shareRoom()">🔗 Пригласить</button>
+            <button class="icon-btn" onclick="leaveRoom()">Выйти</button>
+        </div>
+    </header>
+    <div id="messagesBox"></div>
+    <div class="input-bar">
+        <input type="text" id="msgInput" placeholder="Сообщение..." onkeypress="if(event.key==='Enter') sendMessage()">
+        <button class="send-btn" onclick="sendMessage()">➤</button>
+    </div>
+    <script>
+        const u1 = 'https://nxldfpcwkazxnmqrzofc';
+        const SUPABASE_URL = u1 + '.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_Bju9XxWWNxhY8ZyimH-toA_3iTkrTKD';
+        const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        let currentUser = localStorage.getItem('kc_user') || '';
+        let currentRoom = 'GENERAL';
+        let channelSub = null;
+
+        const p = new URLSearchParams(window.location.search);
+        if (p.get('room')) document.getElementById('roomCodeInput').value = p.get('room').toUpperCase();
+        if (currentUser) document.getElementById('userNameInput').value = currentUser;
+
+        async function enterChat() {
+            const nameVal = document.getElementById('userNameInput').value.trim();
+            const roomVal = document.getElementById('roomCodeInput').value.trim().toUpperCase() || 'GENERAL';
+            if (!nameVal) { alert('Введите имя!'); return; }
+            currentUser = nameVal;
+            currentRoom = roomVal;
+            localStorage.setItem('kc_user', currentUser);
+            document.getElementById('roomTitle').innerText = 'Комната: ' + currentRoom;
+            document.getElementById('roomAvatar').innerText = currentRoom.charAt(0);
+            document.getElementById('loginScreen').style.display = 'none';
+            await loadHistory();
+            subscribeToRoom();
+        }
+
+        async function loadHistory() {
+            const box = document.getElementById('messagesBox');
+            box.innerHTML = '<div class="system-note">Комната «' + currentRoom + '»</div>';
+            const { data, error } = await db.from('messages').select('*').eq('room', currentRoom).order('created_at', { ascending: true }).limit(100);
+            if (error) { box.innerHTML += '<div class="system-note">Ошибка: ' + error.message + '</div>'; return; }
+            if (data) { data.forEach(m => renderMessage(m)); box.scrollTop = box.scrollHeight; }
+        }
+
+        function subscribeToRoom() {
+            if (channelSub) db.removeChannel(channelSub);
+            channelSub = db.channel('room-' + currentRoom).on('postgres_changes', {
+                event: 'INSERT', schema: 'public', table: 'messages', filter: 'room=eq.' + currentRoom
+            }, payload => {
+                renderMessage(payload.new);
+                const box = document.getElementById('messagesBox');
+                box.scrollTop = box.scrollHeight;
+            }).subscribe();
+        }
+
+        function renderMessage(msg) {
+            const box = document.getElementById('messagesBox');
+            if (document.getElementById('msg-' + msg.id)) return;
+            const isMine = msg.sender === currentUser;
+            const div = document.createElement('div');
+            div.id = 'msg-' + msg.id;
+            div.className = 'msg ' + (isMine ? 'mine' : 'other');
+            const time = new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            const s = msg.sender.replace(/</g, '&lt;');
+            const t = msg.text.replace(/</g, '&lt;');
+            div.innerHTML = (isMine ? '' : `<div class="msg-sender">${s}</div>`) + `<div>${t}</div><div class="msg-time">${time}</div>`;
+            box.appendChild(div);
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('msgInput');
+            const text = input.value.trim();
+            if (!text) return;
+            input.value = '';
+            const { error } = await db.from('messages').insert([{ room: currentRoom, sender: currentUser, text: text }]);
+            if (error) alert('Ошибка отправки: ' + error.message);
+        }
+
+        function shareRoom() {
+            const link = window.location.origin + window.location.pathname + '?room=' + encodeURIComponent(currentRoom);
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(link);
+                alert('Ссылка скопирована:\n' + link);
+            } else {
+                prompt('Скопируйте ссылку:', link);
+            }
+        }
+
+        function leaveRoom() {
+            if (channelSub) db.removeChannel(channelSub);
+            document.getElementById('loginScreen').style.display = 'flex';
+        }
+    </script>
+</body>
+</html>
