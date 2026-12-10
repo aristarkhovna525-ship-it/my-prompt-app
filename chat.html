@@ -86,44 +86,80 @@
         <script>
         const u1 = 'https://nxldfpcwkazxnmqrzofc';
         const SUPABASE_URL = u1 + '.supabase.co';
-        const SUPABASE_KEY = 'sb_publishable_Bju9XxWWNxhY8ZyimH-toA_3iTkrTKD';
-        const HEADERS = {
-            'apikey': SUPABASE_KEY,
-            'Authorization': 'Bearer ' + SUPABASE_KEY,
-            'Content-Type': 'application/json',
-            'Prefer': 'return=representation'
-        };
+        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im54bGRmcGN3a2F6eG5tcXJ6b2ZjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4MzY1NzQsImV4cCI6MjExMjQxMjU3NH0.K70NFigMOjid0tm_Puxjt8tMCyzxy4AvJX8e7FJ9Fsg';
 
         let currentUser = localStorage.getItem('kc_user') || '';
-        let currentRoom = 'GENERAL';
+        let currentRoom = localStorage.getItem('kc_room') || 'GENERAL';
+        let isLoggedIn = localStorage.getItem('kc_logged') === '1';
         let timer = null;
 
+        function getHeaders() {
+            return {
+                'apikey': SUPABASE_KEY,
+                'Authorization': 'Bearer ' + SUPABASE_KEY,
+                'Content-Type': 'application/json',
+                'Prefer': 'return=representation'
+            };
+        }
+
         const p = new URLSearchParams(window.location.search);
-        if (p.get('room')) document.getElementById('roomCodeInput').value = p.get('room').toUpperCase();
+        if (p.get('room')) {
+            currentRoom = p.get('room').toUpperCase();
+            document.getElementById('roomCodeInput').value = currentRoom;
+        } else {
+            document.getElementById('roomCodeInput').value = currentRoom;
+        }
         if (currentUser) document.getElementById('userNameInput').value = currentUser;
 
-        async function enterChat() {
-            const nameVal = document.getElementById('userNameInput').value.trim();
-            const roomVal = document.getElementById('roomCodeInput').value.trim().toUpperCase() || 'GENERAL';
+        window.addEventListener('DOMContentLoaded', () => {
+            if (isLoggedIn && currentUser) {
+                enterChat(true);
+            }
+        });
+
+        async function enterChat(auto = false) {
+            const nameVal = auto ? currentUser : document.getElementById('userNameInput').value.trim();
+            const roomVal = auto ? currentRoom : (document.getElementById('roomCodeInput').value.trim().toUpperCase() || 'GENERAL');
             if (!nameVal) { alert('Введите имя!'); return; }
+
             currentUser = nameVal;
             currentRoom = roomVal;
             localStorage.setItem('kc_user', currentUser);
+            localStorage.setItem('kc_room', currentRoom);
+            localStorage.setItem('kc_logged', '1');
+
             document.getElementById('roomTitle').innerText = 'Комната: ' + currentRoom;
             document.getElementById('roomAvatar').innerText = currentRoom.charAt(0);
             document.getElementById('loginScreen').style.display = 'none';
-            document.getElementById('messagesBox').innerHTML = '<div class="system-note">Комната «' + currentRoom + '»</div>';
+
+            renderFromCache();
             await loadMessages();
+            await syncOfflineQueue();
+
             if (timer) clearInterval(timer);
-            timer = setInterval(loadMessages, 2500);
+            timer = setInterval(async () => {
+                await syncOfflineQueue();
+                await loadMessages();
+            }, 2500);
+        }
+
+        function getCacheKey() { return 'kc_msgs_' + currentRoom; }
+
+        function renderFromCache() {
+            const box = document.getElementById('messagesBox');
+            box.innerHTML = '<div class="system-note">Комната «' + currentRoom + '»</div>';
+            const cached = JSON.parse(localStorage.getItem(getCacheKey()) || '[]');
+            cached.forEach(m => renderMessage(m));
+            box.scrollTop = box.scrollHeight;
         }
 
         async function loadMessages() {
             try {
                 const url = SUPABASE_URL + '/rest/v1/messages?room=eq.' + encodeURIComponent(currentRoom) + '&order=created_at.asc&limit=100';
-                const res = await fetch(url, { headers: HEADERS });
+                const res = await fetch(url, { headers: getHeaders() });
                 if (!res.ok) return;
                 const data = await res.json();
+                localStorage.setItem(getCacheKey(), JSON.stringify(data));
                 const box = document.getElementById('messagesBox');
                 const wasAtBottom = box.scrollHeight - box.scrollTop <= box.clientHeight + 60;
                 data.forEach(m => renderMessage(m));
@@ -133,15 +169,18 @@
 
         function renderMessage(msg) {
             const box = document.getElementById('messagesBox');
-            if (document.getElementById('msg-' + msg.id)) return;
+            const msgId = 'msg-' + (msg.id || msg.tempId);
+            if (document.getElementById(msgId)) return;
+
             const isMine = msg.sender === currentUser;
             const div = document.createElement('div');
-            div.id = 'msg-' + msg.id;
+            div.id = msgId;
             div.className = 'msg ' + (isMine ? 'mine' : 'other');
-            const time = new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-            const s = msg.sender.replace(/</g, '&lt;');
-            const t = msg.text.replace(/</g, '&lt;');
-            div.innerHTML = (isMine ? '' : `<div class="msg-sender">${s}</div>`) + `<div>${t}</div><div class="msg-time">${time}</div>`;
+            const time = new Date(msg.created_at || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            const s = (msg.sender || '').replace(/</g, '&lt;');
+            const t = (msg.text || '').replace(/</g, '&lt;');
+            const statusMark = msg.offline ? ' 🕒' : '';
+            div.innerHTML = (isMine ? '' : `<div class="msg-sender">${s}</div>`) + `<div>${t}</div><div class="msg-time">${time}${statusMark}</div>`;
             box.appendChild(div);
         }
 
@@ -150,21 +189,58 @@
             const text = input.value.trim();
             if (!text) return;
             input.value = '';
+
+            const box = document.getElementById('messagesBox');
             try {
                 const res = await fetch(SUPABASE_URL + '/rest/v1/messages', {
                     method: 'POST',
-                    headers: HEADERS,
+                    headers: getHeaders(),
                     body: JSON.stringify({ room: currentRoom, sender: currentUser, text: text })
                 });
                 if (res.ok) {
                     const created = await res.json();
-                    if (created && created[0]) renderMessage(created[0]);
-                    const box = document.getElementById('messagesBox');
+                    if (created && created[0]) {
+                        renderMessage(created[0]);
+                        const cached = JSON.parse(localStorage.getItem(getCacheKey()) || '[]');
+                        cached.push(created[0]);
+                        localStorage.setItem(getCacheKey(), JSON.stringify(cached));
+                    }
                     box.scrollTop = box.scrollHeight;
+                } else {
+                    alert('Ошибка сервера Supabase: ' + res.status + ' — проверьте ключ eyJ...');
                 }
             } catch (e) {
-                alert('Нет связи с сервером');
+                const offlineMsg = { tempId: 'off_' + Date.now(), room: currentRoom, sender: currentUser, text: text, created_at: new Date().toISOString(), offline: true };
+                renderMessage(offlineMsg);
+                box.scrollTop = box.scrollHeight;
+                const queue = JSON.parse(localStorage.getItem('kc_queue') || '[]');
+                queue.push(offlineMsg);
+                localStorage.setItem('kc_queue', JSON.stringify(queue));
             }
+        }
+
+        async function syncOfflineQueue() {
+            const queue = JSON.parse(localStorage.getItem('kc_queue') || '[]');
+            if (!queue.length) return;
+            const remaining = [];
+            for (const item of queue) {
+                try {
+                    const res = await fetch(SUPABASE_URL + '/rest/v1/messages', {
+                        method: 'POST',
+                        headers: getHeaders(),
+                        body: JSON.stringify({ room: item.room, sender: item.sender, text: item.text })
+                    });
+                    if (res.ok) {
+                        const el = document.getElementById('msg-' + item.tempId);
+                        if (el) el.remove();
+                    } else {
+                        remaining.push(item);
+                    }
+                } catch (e) {
+                    remaining.push(item);
+                }
+            }
+            localStorage.setItem('kc_queue', JSON.stringify(remaining));
         }
 
         function shareRoom() {
@@ -179,6 +255,7 @@
 
         function leaveRoom() {
             if (timer) clearInterval(timer);
+            localStorage.removeItem('kc_logged');
             document.getElementById('loginScreen').style.display = 'flex';
         }
     </script>
