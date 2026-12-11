@@ -3,18 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>KristaChat — Приватный веб-мессенджер</title>
+    <title>KristaChat 2.0 — Приватный мессенджер</title>
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="KristaChat">
     <style>
         :root {
-            --bg: #0f172a;
-            --surface: #1e293b;
-            --surface-light: #334155;
-            --primary: #3b82f6;
-            --my-msg: #2563eb;
-            --other-msg: #1e293b;
-            --text: #f8fafc;
-            --text-muted: #94a3b8;
-            --border: #334155;
+            --bg: #0f172a; --surface: #1e293b; --surface-light: #334155;
+            --primary: #3b82f6; --my-msg: #2563eb; --other-msg: #1e293b;
+            --text: #f8fafc; --text-muted: #94a3b8; --border: #334155;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, sans-serif; }
         body { background: var(--bg); color: var(--text); height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
@@ -37,53 +34,63 @@
         .header-actions { display: flex; gap: 8px; }
         .icon-btn { background: var(--surface-light); border: none; color: var(--text); padding: 8px 12px; border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
         #messagesBox { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
-        .msg { max-width: 80%; padding: 10px 14px; border-radius: 16px; font-size: 14.5px; line-height: 1.4; word-wrap: break-word; }
+        .msg { max-width: 82%; padding: 10px 14px; border-radius: 16px; font-size: 14.5px; line-height: 1.4; word-wrap: break-word; position: relative; }
         .msg.mine { align-self: flex-end; background: var(--my-msg); color: #fff; border-bottom-right-radius: 4px; }
         .msg.other { align-self: flex-start; background: var(--other-msg); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
-        .msg-sender { font-size: 11px; font-weight: 700; color: #60a5fa; margin-bottom: 3px; }
-        .msg-time { font-size: 10px; opacity: 0.7; text-align: right; margin-top: 4px; }
+        .msg.circle-msg { background: transparent !important; border: none !important; padding: 4px !important; }
+        .msg-sender { font-size: 11px; font-weight: 700; color: #60a5fa; margin-bottom: 4px; }
+        .msg-footer { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 4px; font-size: 10px; opacity: 0.8; }
+        .del-btn { background: none; border: none; color: #fca5a5; cursor: pointer; font-size: 12px; padding: 0 2px; }
+        .chat-photo { max-width: 100%; max-height: 260px; border-radius: 12px; display: block; margin-top: 4px; }
+        .chat-audio { width: 220px; height: 36px; margin-top: 4px; }
+        .video-circle { width: 190px; height: 190px; border-radius: 50%; object-fit: cover; border: 3px solid var(--primary); display: block; box-shadow: 0 8px 20px rgba(0,0,0,0.4); }
         .system-note { align-self: center; background: rgba(51, 65, 85, 0.6); color: var(--text-muted); font-size: 11.5px; padding: 5px 12px; border-radius: 20px; text-align: center; }
-        .input-bar { background: var(--surface); border-top: 1px solid var(--border); padding: 10px 12px; display: flex; gap: 8px; align-items: center; }
-        .input-bar input { flex: 1; padding: 12px 16px; border-radius: 22px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 15px; outline: none; }
-        .send-btn { width: 44px; height: 44px; border-radius: 50%; border: none; background: var(--primary); color: #fff; font-size: 18px; cursor: pointer; }
+        .input-bar { background: var(--surface); border-top: 1px solid var(--border); padding: 8px 10px; display: flex; gap: 6px; align-items: center; }
+        .media-btn { width: 38px; height: 38px; border-radius: 50%; border: none; background: var(--surface-light); color: var(--text); font-size: 16px; cursor: pointer; flex-shrink: 0; }
+        .media-btn.recording { background: #ef4444; animation: pulse 1s infinite; }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.1); } 100% { transform: scale(1); } }
+        .input-bar input[type="text"] { flex: 1; min-width: 0; padding: 10px 14px; border-radius: 20px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 15px; outline: none; }
+        .send-btn { width: 40px; height: 40px; border-radius: 50%; border: none; background: var(--primary); color: #fff; font-size: 17px; cursor: pointer; flex-shrink: 0; }
+        #circlePreviewBox { position: fixed; inset: 0; background: rgba(15,23,42,0.92); z-index: 200; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 20px; }
+        #circlePreview { width: 240px; height: 240px; border-radius: 50%; object-fit: cover; border: 4px solid #ef4444; transform: scaleX(-1); }
     </style>
 </head>
 <body>
     <div id="loginScreen">
         <div class="login-card">
             <div class="logo">💬 Krista<span>Chat</span></div>
-            <div class="subtitle">Приватный мессенджер в браузере. Введите имя и код комнаты.</div>
-            <div class="field">
-                <label>Ваше имя</label>
-                <input type="text" id="userNameInput" placeholder="Например: Кристина" maxlength="24">
-            </div>
-            <div class="field">
-                <label>Код комнаты (или GENERAL)</label>
-                <input type="text" id="roomCodeInput" value="GENERAL" maxlength="20" style="text-transform: uppercase;">
-            </div>
+            <div class="subtitle">Приватный мессенджер с фото, голосовыми и видеокружками.</div>
+            <div class="field"><label>Ваше имя</label><input type="text" id="userNameInput" placeholder="Например: Кристина" maxlength="24"></div>
+            <div class="field"><label>Код комнаты (или GENERAL)</label><input type="text" id="roomCodeInput" value="GENERAL" maxlength="20" style="text-transform: uppercase;"></div>
             <button class="btn-main" onclick="enterChat()">Войти в чат</button>
             <div class="dev-badge">Разработка сервисов: <a href="https://t.me" target="_blank">@kristalab_dev</a></div>
         </div>
     </div>
+    <div id="circlePreviewBox">
+        <video id="circlePreview" autoplay muted playsinline></video>
+        <div style="color:#f8fafc; font-weight:700;">● Идёт запись видеокружка...</div>
+        <button class="btn-main" style="max-width:220px; background:#ef4444;" onclick="stopCircleRecord()">⏹ Отправить кружок</button>
+    </div>
     <header>
         <div class="room-info">
             <div class="room-avatar" id="roomAvatar">#</div>
-            <div>
-                <div class="room-title" id="roomTitle">Комната: GENERAL</div>
-                <div class="room-status">● В сети • Realtime</div>
-            </div>
+            <div><div class="room-title" id="roomTitle">Комната: GENERAL</div><div class="room-status">● В сети • Медиа + Офлайн</div></div>
         </div>
         <div class="header-actions">
-            <button class="icon-btn" onclick="shareRoom()">🔗 Пригласить</button>
+            <button class="icon-btn" onclick="shareRoom()">🔗</button>
             <button class="icon-btn" onclick="leaveRoom()">Выйти</button>
         </div>
     </header>
     <div id="messagesBox"></div>
     <div class="input-bar">
+        <input type="file" id="photoInput" accept="image/*" style="display:none" onchange="uploadPhoto(event)">
+        <button class="media-btn" onclick="document.getElementById('photoInput').click()">📷</button>
+        <button class="media-btn" id="voiceBtn" onclick="toggleVoice()">🎤</button>
+        <button class="media-btn" onclick="startCircleRecord()">🎥</button>
         <input type="text" id="msgInput" placeholder="Сообщение..." onkeypress="if(event.key==='Enter') sendMessage()">
         <button class="send-btn" onclick="sendMessage()">➤</button>
     </div>
-        <script>
+    <script>
         const u1 = 'https://nxldfpcwkazxnmqrzofc';
         const SUPABASE_URL = u1 + '.supabase.co';
         const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im54bGRmcGN3a2F6eG5tcXJ6b2ZjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4MzY1NzQsImV4cCI6MjExMjQxMjU3NH0.K70NFigMOjid0tm_Puxjt8tMCyzxy4AvJX8e7FJ9Fsg';
@@ -91,56 +98,34 @@
         let currentUser = localStorage.getItem('kc_user') || '';
         let currentRoom = localStorage.getItem('kc_room') || 'GENERAL';
         let isLoggedIn = localStorage.getItem('kc_logged') === '1';
-        let timer = null;
+        let timer = null, mediaRecorder = null, recordedChunks = [], activeStream = null;
 
-        function getHeaders() {
-            return {
-                'apikey': SUPABASE_KEY,
-                'Authorization': 'Bearer ' + SUPABASE_KEY,
-                'Content-Type': 'application/json',
-                'Prefer': 'return=representation'
-            };
+        function getHeaders(isJson = true) {
+            const h = { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY };
+            if (isJson) { h['Content-Type'] = 'application/json'; h['Prefer'] = 'return=representation'; }
+            return h;
         }
 
         const p = new URLSearchParams(window.location.search);
-        if (p.get('room')) {
-            currentRoom = p.get('room').toUpperCase();
-            document.getElementById('roomCodeInput').value = currentRoom;
-        } else {
-            document.getElementById('roomCodeInput').value = currentRoom;
-        }
+        if (p.get('room')) currentRoom = p.get('room').toUpperCase();
+        document.getElementById('roomCodeInput').value = currentRoom;
         if (currentUser) document.getElementById('userNameInput').value = currentUser;
 
-        window.addEventListener('DOMContentLoaded', () => {
-            if (isLoggedIn && currentUser) {
-                enterChat(true);
-            }
-        });
+        window.addEventListener('DOMContentLoaded', () => { if (isLoggedIn && currentUser) enterChat(true); });
 
         async function enterChat(auto = false) {
             const nameVal = auto ? currentUser : document.getElementById('userNameInput').value.trim();
             const roomVal = auto ? currentRoom : (document.getElementById('roomCodeInput').value.trim().toUpperCase() || 'GENERAL');
             if (!nameVal) { alert('Введите имя!'); return; }
-
-            currentUser = nameVal;
-            currentRoom = roomVal;
-            localStorage.setItem('kc_user', currentUser);
-            localStorage.setItem('kc_room', currentRoom);
-            localStorage.setItem('kc_logged', '1');
-
+            currentUser = nameVal; currentRoom = roomVal;
+            localStorage.setItem('kc_user', currentUser); localStorage.setItem('kc_room', currentRoom); localStorage.setItem('kc_logged', '1');
             document.getElementById('roomTitle').innerText = 'Комната: ' + currentRoom;
             document.getElementById('roomAvatar').innerText = currentRoom.charAt(0);
             document.getElementById('loginScreen').style.display = 'none';
-
             renderFromCache();
             await loadMessages();
-            await syncOfflineQueue();
-
             if (timer) clearInterval(timer);
-            timer = setInterval(async () => {
-                await syncOfflineQueue();
-                await loadMessages();
-            }, 2500);
+            timer = setInterval(loadMessages, 3000);
         }
 
         function getCacheKey() { return 'kc_msgs_' + currentRoom; }
@@ -148,8 +133,7 @@
         function renderFromCache() {
             const box = document.getElementById('messagesBox');
             box.innerHTML = '<div class="system-note">Комната «' + currentRoom + '»</div>';
-            const cached = JSON.parse(localStorage.getItem(getCacheKey()) || '[]');
-            cached.forEach(m => renderMessage(m));
+            JSON.parse(localStorage.getItem(getCacheKey()) || '[]').forEach(m => renderMessage(m));
             box.scrollTop = box.scrollHeight;
         }
 
@@ -161,103 +145,120 @@
                 const data = await res.json();
                 localStorage.setItem(getCacheKey(), JSON.stringify(data));
                 const box = document.getElementById('messagesBox');
-                const wasAtBottom = box.scrollHeight - box.scrollTop <= box.clientHeight + 60;
+                const serverIds = new Set(data.map(m => 'msg-' + m.id));
+                Array.from(box.querySelectorAll('.msg')).forEach(el => { if (!serverIds.has(el.id)) el.remove(); });
+                const wasAtBottom = box.scrollHeight - box.scrollTop <= box.clientHeight + 70;
                 data.forEach(m => renderMessage(m));
                 if (wasAtBottom) box.scrollTop = box.scrollHeight;
             } catch (e) {}
         }
-
         function renderMessage(msg) {
             const box = document.getElementById('messagesBox');
-            const msgId = 'msg-' + (msg.id || msg.tempId);
+            const msgId = 'msg-' + msg.id;
             if (document.getElementById(msgId)) return;
-
             const isMine = msg.sender === currentUser;
             const div = document.createElement('div');
             div.id = msgId;
-            div.className = 'msg ' + (isMine ? 'mine' : 'other');
+            div.className = 'msg ' + (isMine ? 'mine' : 'other') + (msg.media_type === 'circle' ? ' circle-msg' : '');
             const time = new Date(msg.created_at || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
             const s = (msg.sender || '').replace(/</g, '&lt;');
             const t = (msg.text || '').replace(/</g, '&lt;');
-            const statusMark = msg.offline ? ' 🕒' : '';
-            div.innerHTML = (isMine ? '' : `<div class="msg-sender">${s}</div>`) + `<div>${t}</div><div class="msg-time">${time}${statusMark}</div>`;
+            let content = '';
+            if (msg.media_type === 'image' && msg.media_url) content += `<img src="${msg.media_url}" class="chat-photo" onclick="window.open('${msg.media_url}')">`;
+            if (msg.media_type === 'audio' && msg.media_url) content += `<audio controls src="${msg.media_url}" class="chat-audio"></audio>`;
+            if (msg.media_type === 'circle' && msg.media_url) content += `<video src="${msg.media_url}" class="video-circle" autoplay loop muted playsinline onclick="this.muted=!this.muted"></video>`;
+            if (t) content += `<div>${t}</div>`;
+            const delHtml = isMine ? `<button class="del-btn" onclick="deleteMessage(${msg.id})">🗑️</button>` : '';
+            div.innerHTML = (isMine ? '' : `<div class="msg-sender">${s}</div>`) + content + `<div class="msg-footer"><span>${time}</span>${delHtml}</div>`;
             box.appendChild(div);
         }
 
-        async function sendMessage() {
+        async function sendMessage(mediaUrl = null, mediaType = null, customText = null) {
             const input = document.getElementById('msgInput');
-            const text = input.value.trim();
-            if (!text) return;
-            input.value = '';
-
-            const box = document.getElementById('messagesBox');
+            const text = customText !== null ? customText : input.value.trim();
+            if (!text && !mediaUrl) return;
+            if (customText === null) input.value = '';
             try {
                 const res = await fetch(SUPABASE_URL + '/rest/v1/messages', {
-                    method: 'POST',
-                    headers: getHeaders(),
-                    body: JSON.stringify({ room: currentRoom, sender: currentUser, text: text })
+                    method: 'POST', headers: getHeaders(),
+                    body: JSON.stringify({ room: currentRoom, sender: currentUser, text: text || '', media_url: mediaUrl, media_type: mediaType })
                 });
                 if (res.ok) {
                     const created = await res.json();
-                    if (created && created[0]) {
-                        renderMessage(created[0]);
-                        const cached = JSON.parse(localStorage.getItem(getCacheKey()) || '[]');
-                        cached.push(created[0]);
-                        localStorage.setItem(getCacheKey(), JSON.stringify(cached));
-                    }
-                    box.scrollTop = box.scrollHeight;
-                } else {
-                    alert('Ошибка сервера Supabase: ' + res.status + ' — проверьте ключ eyJ...');
+                    if (created && created[0]) renderMessage(created[0]);
+                    const box = document.getElementById('messagesBox'); box.scrollTop = box.scrollHeight;
                 }
-            } catch (e) {
-                const offlineMsg = { tempId: 'off_' + Date.now(), room: currentRoom, sender: currentUser, text: text, created_at: new Date().toISOString(), offline: true };
-                renderMessage(offlineMsg);
-                box.scrollTop = box.scrollHeight;
-                const queue = JSON.parse(localStorage.getItem('kc_queue') || '[]');
-                queue.push(offlineMsg);
-                localStorage.setItem('kc_queue', JSON.stringify(queue));
-            }
+            } catch (e) { alert('Ошибка сети при отправке'); }
         }
 
-        async function syncOfflineQueue() {
-            const queue = JSON.parse(localStorage.getItem('kc_queue') || '[]');
-            if (!queue.length) return;
-            const remaining = [];
-            for (const item of queue) {
-                try {
-                    const res = await fetch(SUPABASE_URL + '/rest/v1/messages', {
-                        method: 'POST',
-                        headers: getHeaders(),
-                        body: JSON.stringify({ room: item.room, sender: item.sender, text: item.text })
-                    });
-                    if (res.ok) {
-                        const el = document.getElementById('msg-' + item.tempId);
-                        if (el) el.remove();
-                    } else {
-                        remaining.push(item);
-                    }
-                } catch (e) {
-                    remaining.push(item);
-                }
-            }
-            localStorage.setItem('kc_queue', JSON.stringify(remaining));
+        async function deleteMessage(id) {
+            if (!confirm('Удалить это сообщение для всех?')) return;
+            const el = document.getElementById('msg-' + id); if (el) el.remove();
+            await fetch(SUPABASE_URL + '/rest/v1/messages?id=eq.' + id, { method: 'DELETE', headers: getHeaders() });
         }
+
+        async function uploadBlobToStorage(blob, ext) {
+            const fileName = Date.now() + '_' + Math.random().toString(36).slice(2, 7) + '.' + ext;
+            const res = await fetch(SUPABASE_URL + '/storage/v1/object/chat-media/' + fileName, {
+                method: 'POST', headers: getHeaders(false), body: blob
+            });
+            if (!res.ok) { alert('Ошибка загрузки файла в хранилище'); return null; }
+            return SUPABASE_URL + '/storage/v1/object/public/chat-media/' + fileName;
+        }
+
+        async function uploadPhoto(e) {
+            const file = e.target.files[0]; if (!file) return;
+            const url = await uploadBlobToStorage(file, file.name.split('.').pop() || 'jpg');
+            if (url) await sendMessage(url, 'image', '');
+            e.target.value = '';
+        }
+
+        async function toggleVoice() {
+            const btn = document.getElementById('voiceBtn');
+            if (mediaRecorder && mediaRecorder.state === 'recording') { mediaRecorder.stop(); btn.classList.remove('recording'); return; }
+            try {
+                activeStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                recordedChunks = [];
+                mediaRecorder = new MediaRecorder(activeStream);
+                mediaRecorder.ondataavailable = e => { if (e.data.size > 0) recordedChunks.push(e.data); };
+                mediaRecorder.onstop = async () => {
+                    activeStream.getTracks().forEach(t => t.stop());
+                    const blob = new Blob(recordedChunks, { type: 'audio/webm' });
+                    const url = await uploadBlobToStorage(blob, 'webm');
+                    if (url) await sendMessage(url, 'audio', '');
+                };
+                mediaRecorder.start(); btn.classList.add('recording');
+            } catch (e) { alert('Разрешите доступ к микрофону в браузере'); }
+        }
+
+        async function startCircleRecord() {
+            try {
+                activeStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: 320, height: 320 }, audio: true });
+                document.getElementById('circlePreview').srcObject = activeStream;
+                document.getElementById('circlePreviewBox').style.display = 'flex';
+                recordedChunks = [];
+                mediaRecorder = new MediaRecorder(activeStream);
+                mediaRecorder.ondataavailable = e => { if (e.data.size > 0) recordedChunks.push(e.data); };
+                mediaRecorder.onstop = async () => {
+                    activeStream.getTracks().forEach(t => t.stop());
+                    document.getElementById('circlePreviewBox').style.display = 'none';
+                    const blob = new Blob(recordedChunks, { type: 'video/webm' });
+                    const url = await uploadBlobToStorage(blob, 'webm');
+                    if (url) await sendMessage(url, 'circle', '');
+                };
+                mediaRecorder.start();
+            } catch (e) { alert('Разрешите доступ к камере и микрофону'); }
+        }
+
+        function stopCircleRecord() { if (mediaRecorder && mediaRecorder.state === 'recording') mediaRecorder.stop(); }
 
         function shareRoom() {
             const link = window.location.origin + window.location.pathname + '?room=' + encodeURIComponent(currentRoom);
-            if (navigator.clipboard) {
-                navigator.clipboard.writeText(link);
-                alert('Ссылка скопирована:\n' + link);
-            } else {
-                prompt('Скопируйте ссылку:', link);
-            }
+            if (navigator.clipboard) { navigator.clipboard.writeText(link); alert('Ссылка скопирована:\n' + link); }
+            else { prompt('Скопируйте ссылку:', link); }
         }
 
-        function leaveRoom() {
-            if (timer) clearInterval(timer);
-            localStorage.removeItem('kc_logged');
-            document.getElementById('loginScreen').style.display = 'flex';
-        }
+        function leaveRoom() { if (timer) clearInterval(timer); localStorage.removeItem('kc_logged'); document.getElementById('loginScreen').style.display = 'flex'; }
     </script>
 </body>
 </html>
