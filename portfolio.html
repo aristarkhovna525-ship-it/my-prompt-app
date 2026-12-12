@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KristaLab — Разработка веб-сервисов, игр и приложений</title>
+    <style>
+        :root { --bg: #0b1120; --card: #131c31; --accent: #3b82f6; --accent2: #8b5cf6; --text: #f8fafc; --muted: #94a3b8; --border: rgba(148,163,184,0.16); }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, sans-serif; }
+        body { background: var(--bg); color: var(--text); line-height: 1.5; padding-bottom: 40px; }
+        .container { max-width: 820px; margin: 0 auto; padding: 20px 16px; }
+        .hero { background: linear-gradient(145deg, #131c31 0%, #1e1b4b 100%); border: 1px solid var(--border); border-radius: 24px; padding: 28px 20px; text-align: center; margin-bottom: 24px; }
+        .badge { display: inline-block; background: rgba(59,130,246,0.15); color: #60a5fa; border: 1px solid rgba(59,130,246,0.3); font-size: 12px; font-weight: 700; padding: 5px 14px; border-radius: 20px; margin-bottom: 12px; }
+        .hero h1 { font-size: 24px; font-weight: 800; margin-bottom: 10px; }
+        .hero p { color: var(--muted); font-size: 14.5px; margin-bottom: 20px; }
+        .hero-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+        .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; text-decoration: none; padding: 12px 22px; border-radius: 14px; font-weight: 700; font-size: 14px; }
+        .btn-secondary { background: rgba(255,255,255,0.06); color: var(--text); border: 1px solid var(--border); text-decoration: none; padding: 12px 20px; border-radius: 14px; font-weight: 600; font-size: 14px; }
+        .section-title { font-size: 19px; font-weight: 800; margin: 24px 0 12px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; }
+        .project-card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; }
+        .proj-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+        .proj-icon { font-size: 26px; }
+        .proj-tag { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 10px; background: rgba(52,211,153,0.14); color: #34d399; }
+        .project-card h3 { font-size: 16.5px; font-weight: 700; margin-bottom: 6px; }
+        .project-card p { font-size: 13.5px; color: var(--muted); margin-bottom: 14px; }
+        .proj-link { display: block; text-align: center; background: rgba(59,130,246,0.15); color: #60a5fa; text-decoration: none; padding: 10px; border-radius: 12px; font-size: 13.5px; font-weight: 700; border: 1px solid rgba(59,130,246,0.25); }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="hero">
+        <div class="badge">● Открыта к заказам • KristaLab</div>
+        <h1>Кристина — разработка веб-сервисов, игр и приложений</h1>
+        <p>Создаю быстрые веб-приложения, калькуляторы, генераторы документов, развивающие игры и мессенджеры под ключ с подключением онлайн-оплаты.</p>
+        <div class="hero-btns">
+            <a href="#" onclick="openTg('kristalab_dev'); return false;" class="btn-primary">📩 Написать в Telegram (@kristalab_dev)</a>
+            <a href="#" onclick="openTg('kristalab_code'); return false;" class="btn-secondary">📢 Канал с кейсами</a>
+        </div>
+    </div>
+
+    <div class="section-title">🚀 Мои проекты (5 кейсов)</div>
+    <div class="grid">
+        <div class="project-card">
+            <div>
+                <div class="proj-top"><span class="proj-icon">💬</span><span class="proj-tag">Веб-мессенджер</span></div>
+                <h3>KristaChat — Приватный мессенджер</h3>
+                <p>Браузерный мессенджер с закрытыми комнатами по коду, фото, голосовыми, видеокружками и работой в офлайне.</p>
+            </div>
+            <a href="chat.html?room=DEMO" class="proj-link">Открыть демо-чат ↗</a>
+        </div>
+
+        <div class="project-card">
+            <div>
+                <div class="proj-top"><span class="proj-icon">📄</span><span class="proj-tag">Сервис + ЮKassa</span></div>
+                <h3>ДокМастер PRO — Генератор документов</h3>
+                <p>Конструктор договоров и актов с автозаполнением, скачиванием файла и встроенной онлайн-оплатой через ЮKassa.</p>
+            </div>
+            <a href="docs.html" class="proj-link">Открыть сервис ↗</a>
+        </div>
+
+        <div class="project-card">
+            <div>
+                <div class="proj-top"><span class="proj-icon">📊</span><span class="proj-tag">RuStore • Финтех</span></div>
+                <h3>Seller На Прокачку PRO</h3>
+                <p>Мобильный калькулятор юнит-экономики, комиссий, логистики и акций для продавцов маркетплейсов.</p>
+            </div>
+            <a href="seller.html" class="proj-link">Открыть калькулятор ↗</a>
+        </div>
+        <div class="project-card">
+            <div>
+                <div class="proj-top"><span class="proj-icon">🧠</span><span class="proj-tag">Android APK</span></div>
+                <h3>PromptHub AI — База промтов</h3>
+                <p>Приложение-справочник с готовыми промтами для нейросетей и автоматизированной сборкой APK через GitHub Actions.</p>
+            </div>
+            <a href="index.html" class="proj-link">Открыть веб-версию ↗</a>
+        </div>
+
+        <div class="project-card">
+            <div>
+                <div class="proj-top"><span class="proj-icon">🧸</span><span class="proj-tag">Детская игра 1+</span></div>
+                <h3>МалышОК 1+ — Развивающая игра</h3>
+                <p>Интерактивная игра для малышей от 1 года: лопай шарики, зоопарк со звуками животных и волшебный ксилофон.</p>
+            </div>
+            <a href="game.html" class="proj-link">Открыть игру ↗</a>
+        </div>
+    </div>
+
+    <div class="section-title">💼 Услуги и стоимость под ключ</div>
+    <div class="grid">
+        <div class="project-card">
+            <div>
+                <h3>🌐 Сайт-визитка, лендинг или калькулятор</h3>
+                <p>Адаптивный одностраничный сайт или калькулятор расчёта стоимости услуг для бизнеса. Запуск за 1–3 дня.</p>
+            </div>
+            <div class="proj-link" style="background:rgba(139,92,246,0.15); color:#c4b5fd;">от 2 500 ₽</div>
+        </div>
+
+        <div class="project-card">
+            <div>
+                <h3>💬 Приватный веб-чат или сервис с базой</h3>
+                <p>Закрытый мессенджер или веб-приложение с базой данных, загрузкой медиа и установкой на iPhone и Android.</p>
+            </div>
+            <div class="proj-link" style="background:rgba(139,92,246,0.15); color:#c4b5fd;">от 5 000 ₽</div>
+        </div>
+
+        <div class="project-card">
+            <div>
+                <h3>💳 Подключение оплаты и выкладка</h3>
+                <p>Интеграция приёма платежей (ЮKassa для самозанятых и ИП), сборка Android APK и публикация в RuStore.</p>
+            </div>
+            <div class="proj-link" style="background:rgba(139,92,246,0.15); color:#c4b5fd;">от 1 500 ₽</div>
+        </div>
+    </div>
+
+    <div style="text-align:center; margin-top:30px; color:var(--muted); font-size:13px;">
+        © 2026 KristaLab • Работа по чеку «Мой налог» • Связь: <a href="#" onclick="openTg('kristalab_dev'); return false;" style="color:#60a5fa; text-decoration:none; font-weight:700;">@kristalab_dev</a>
+    </div>
+</div>
+<script>
+    function openTg(user) {
+        const d = 't.' + 'me/';
+        window.open('https://' + d + user, '_blank');
+    }
+</script>
+</body>
+</html>
