@@ -471,26 +471,8 @@
             renderSaved();
         }
 
-        async function buyPromptPro() {
-            const btn = document.getElementById('proPayBtn');
-            const oldHtml = btn.innerHTML;
-            btn.innerText = "Загрузка...";
-            btn.disabled = true;
-
-            try {
-                const res = await fetch('https://github.io' + Date.now());
-                const data = await res.json();
-                const payUrl = data['prompt_pro'];
-
-                if (payUrl && payUrl.startsWith('http')) {
-                    window.location.href = payUrl;
-                    return;
-                }
-            } catch (e) {}
-
-            btn.innerHTML = oldHtml;
-            btn.disabled = false;
-            alert("Онлайн-оплата PRO-Лаборатории (399 руб.) через ЮKassa сейчас на финальной активации. Для мгновенного доступа напишите в поддержку: @kristalab_dev");
+                function buyPromptPro() {
+            window.location.href = 'https://yookassa.ru/my/i/ayLQAXThvSyI/l';
         }
 
         function openLegalDoc(type) {
