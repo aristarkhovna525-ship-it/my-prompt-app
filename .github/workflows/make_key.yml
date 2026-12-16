@@ -1,0 +1,15 @@
+name: Generate Permanent Keystore
+on: [workflow_dispatch]
+
+jobs:
+  make_key:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Generate Keystore
+        run: |
+          keytool -genkey -v -keystore kristalab-permanent.jks -keyalg RSA -keysize 2048 -validity 10000 -alias kristalab -storepass kristalab2026 -keypass kristalab2026 -dname "CN=KristaLab, OU=Dev, O=KristaLab, L=Ulyanovsk, S=Ulyanovsk, C=RU"
+      - name: Upload Keystore
+        uses: actions/upload-artifact@v4
+        with:
+          name: KristaLab-Permanent-Key
+          path: kristalab-permanent.jks
